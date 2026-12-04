@@ -4,9 +4,11 @@
 //make fast asteroids (via child class)
 
 Spaceship aShip = new Spaceship(300, 300);
+//Bullet aBullet = new Bullet(aShip);
 Star[] backStars = new Star[100];
 //Asteroid bob = new Asteroid(200, 200);
 ArrayList <Asteroid> asteroids = new ArrayList <Asteroid>();
+ArrayList <Bullet> bullets = new ArrayList <Bullet>();
 boolean pressedH = false;
 boolean pressedW = false;
 boolean pressedS = false;
@@ -19,7 +21,6 @@ public void setup() {
   //bob.setXspeed(2); bob.setYspeed(2);
     aShip.setXspeed(0);
     aShip.setYspeed(0);
-    aShip.setDirection(Math.random()*360);
     for(int i = 0; i < backStars.length; i++){
       backStars[i] = new Star((Math.random()*600), (Math.random()*600));
       backStars[i].show();
@@ -30,7 +31,7 @@ public void draw() {
   background(0);
   aShip.move();
   aShip.show();
-
+  //aBullet.show();
   //bob.accelerate(0.1);
   //bob.move(); bob.show();
   if((int)(Math.random()*100) > 98){
@@ -45,7 +46,34 @@ public void draw() {
       asteroids.remove(i);
     }
   }
-
+  
+  //first loop to clean up before another loop
+  for(int i = bullets.size() - 1; i >= 0; i--){
+    bullets.get(i).show();
+    
+    //clean bullets hitting edges
+    if (bullets.get(i).getCenterX() == width || bullets.get(i).getCenterX() == 0){
+    bullets.remove(i);
+    }
+    else if (bullets.get(i).getCenterY() == height || bullets.get(i).getCenterY() == 0){
+    bullets.remove(i);  
+    }
+  }
+    
+  for(int i = bullets.size() - 1; i >= 0; i--){
+    for(int k = asteroids.size() - 1; k > 0; k--){
+      if(dist((float)bullets.get(i).getCenterX(), (float)bullets.get(i).getCenterY(), (float)asteroids.get(i).getCenterX(), (float)asteroids.get(i).getCenterY()) <= 40){
+        asteroids.remove(k);
+        bullets.remove(i);
+      }  
+    }
+  }
+  
+  for(int i = bullets.size() - 1; i >= 0; i--){
+    bullets.get(i).move();
+    bullets.get(i).accelerate(6);  
+  }
+  
   for(int i = 0; i < backStars.length; i++){   
       backStars[i].show();
   }
@@ -76,6 +104,9 @@ public void keyPressed(){
   }
   if(key == 's'){
     pressedS = true;
+  }
+  if(key == ' '){
+    bullets.add(new Bullet(aShip));
   }
 }
 
