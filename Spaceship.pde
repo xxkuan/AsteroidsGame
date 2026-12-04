@@ -4,7 +4,7 @@ class Spaceship extends Floater{
         xCorners = new int[]{-8, 16, -8};
         yCorners = new int[]{-8, 0, 8};
         myColor = color(255, 255, 255);
-        myPointDirection = 0;
+        myPointDirection = Math.random()*360;
         myCenterX = aX;
         myCenterY = aY;
     }
@@ -15,6 +15,7 @@ class Spaceship extends Floater{
     public void setCenterX(double xxx){myCenterX = xxx;}
     public void setCenterY(double yyy){myCenterY = yyy;}
     public void setDirection(double dir){myPointDirection = dir;}
-        public double getCenterX(){return myCenterX;}
+    public double getCenterX(){return myCenterX;}
     public double getCenterY(){return myCenterY;}
+    public double getPointDirection(){return myPointDirection;}
 }
