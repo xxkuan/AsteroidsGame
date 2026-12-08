@@ -1,7 +1,6 @@
 //to do
 //hyperspace limit bar
-//do not hyperspace on top of asteroids
-//make fast asteroids (via child class)
+//health and point sys maybe
 
 Spaceship aShip = new Spaceship(300, 300);
 //Bullet aBullet = new Bullet(aShip);
@@ -14,6 +13,7 @@ boolean pressedW = false;
 boolean pressedS = false;
 boolean pressedA = false;
 boolean pressedD = false;
+
 
 public void setup() {
   background(0);
@@ -31,49 +31,80 @@ public void draw() {
   background(0);
   aShip.move();
   aShip.show();
-  //aBullet.show();
-  //bob.accelerate(0.1);
-  //bob.move(); bob.show();
-  if((int)(Math.random()*100) > 98){
-    asteroids.add(new Asteroid((int)(Math.random()*600), (int)(Math.random()*10)));
+
+  //speed caps
+  float speed = (float)Math.sqrt(
+    Math.pow(aShip.getXspeed(), 2) +
+    Math.pow(aShip.getYspeed(), 2) //square then sqrt so non-neg nums
+  );
+  if(speed > 5){
+    aShip.setXspeed(aShip.getXspeed() * 5 / speed); //slowly divide it out
+    aShip.setYspeed(aShip.getYspeed() * 5 / speed);
   }
 
-  for(int i = asteroids.size() - 1; i > 0; i--){
+  if((int)(Math.random()*100) > 98){
+
+    int x = (int)(Math.random()*600);
+    int y = (int)(Math.random()*10);
+
+    if(Math.random() < 0.25){
+        asteroids.add(new Fasteroid(x, y));
+    }
+    else{
+        asteroids.add(new Asteroid(x, y));
+    }
+  }
+
+  for(int i = asteroids.size() - 1; i >= 0; i--){
     asteroids.get(i).show();
     asteroids.get(i).move();
     asteroids.get(i).accelerate(0.1);
-    if(dist((float)aShip.getCenterX(), (float)aShip.getCenterY(), (float)asteroids.get(i).getCenterX(), (float)asteroids.get(i).getCenterY()) <= 20){
+    if(dist(
+    (float)aShip.getCenterX(), 
+    (float)aShip.getCenterY(), 
+    (float)asteroids.get(i).getCenterX(), 
+    (float)asteroids.get(i).getCenterY()
+    ) <= 20){
       asteroids.remove(i);
     }
   }
   
-  //first loop to clean up before another loop
+  //clean bullets going offscreen
   for(int i = bullets.size() - 1; i >= 0; i--){
     bullets.get(i).show();
     
     //clean bullets hitting edges
-    if (bullets.get(i).getCenterX() == width || bullets.get(i).getCenterX() == 0){
+    if (bullets.get(i).getCenterX() >= width || bullets.get(i).getCenterX() <= 0){
     bullets.remove(i);
     }
-    else if (bullets.get(i).getCenterY() == height || bullets.get(i).getCenterY() == 0){
+    else if (bullets.get(i).getCenterY() >= height || bullets.get(i).getCenterY() <= 0){
     bullets.remove(i);  
     }
   }
-    
-  for(int i = bullets.size() - 1; i >= 0; i--){
-    for(int k = asteroids.size() - 1; k > 0; k--){
-      if(dist((float)bullets.get(i).getCenterX(), (float)bullets.get(i).getCenterY(), (float)asteroids.get(i).getCenterX(), (float)asteroids.get(i).getCenterY()) <= 40){
-        asteroids.remove(k);
-        bullets.remove(i);
-      }  
-    }
-  }
   
+  //move bullets
   for(int i = bullets.size() - 1; i >= 0; i--){
     bullets.get(i).move();
     bullets.get(i).accelerate(6);  
   }
   
+  //asteroid-bullet collision
+  for(int i = bullets.size() - 1; i >= 0; i--){
+    for(int k = asteroids.size() - 1; k >= 0; k--){
+      if(dist(
+      (float)bullets.get(i).getCenterX(), 
+      (float)bullets.get(i).getCenterY(), 
+      (float)asteroids.get(k).getCenterX(), 
+      (float)asteroids.get(k).getCenterY()
+      ) <= 40){
+        asteroids.remove(k);
+        bullets.remove(i);
+        break;
+      }  
+    }
+  }
+  
+  //show stars
   for(int i = 0; i < backStars.length; i++){   
       backStars[i].show();
   }
@@ -84,14 +115,34 @@ public void draw() {
   if(pressedA){aShip.turn(-10);}
   if(pressedD){aShip.turn(10);}
   
-  if(aShip.getXspeed() > 0 && aShip.getYspeed() > 0){aShip.accelerate(-0.1);}
+  //friction
+  aShip.setXspeed(aShip.getXspeed() * 0.99);
+  aShip.setYspeed(aShip.getYspeed() * 0.99);
 }
 
 public void keyPressed(){
   if(key == 'h'){
-    pressedH = true;
-    aShip.setXspeed(0); aShip.setYspeed(0);
-    aShip.setCenterX(Math.random()*600); aShip.setCenterY(Math.random()*600); aShip.setDirection(Math.random()*360);
+    boolean safe = false;
+    while(safe == false){
+        safe = true;
+        aShip.setCenterX(Math.random()*600);
+        aShip.setCenterY(Math.random()*600);
+        for(int i = asteroids.size() - 1; i >= 0; i--){
+            if(dist(
+                (float)aShip.getCenterX(),
+                (float)aShip.getCenterY(),
+                (float)asteroids.get(i).getCenterX(),
+                (float)asteroids.get(i).getCenterY()
+            ) <= 50){
+                safe = false;
+                break; //if it lands somewhere away from asteroid, we done
+            }
+        }
+    }
+
+    aShip.setXspeed(0);
+    aShip.setYspeed(0);
+    aShip.setDirection(Math.random()*360);
   }
   if(key == 'a'){
     pressedA = true;
