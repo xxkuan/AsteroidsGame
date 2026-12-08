@@ -1,5 +1,6 @@
 class Spaceship extends Floater{   
-    public Spaceship(int aX, int aY){
+  private int myHealth;  
+  public Spaceship(int aX, int aY){
         corners = 3;
         xCorners = new int[]{-8, 16, -8};
         yCorners = new int[]{-8, 0, 8};
@@ -7,6 +8,8 @@ class Spaceship extends Floater{
         myPointDirection = Math.random()*360;
         myCenterX = aX;
         myCenterY = aY;
+    
+        myHealth = 100;
     }
     public void setXspeed(double xxSpeed){myXspeed = xxSpeed;}
     public void setYspeed(double yySpeed){myYspeed = yySpeed;}
@@ -18,4 +21,7 @@ class Spaceship extends Floater{
     public double getCenterX(){return myCenterX;}
     public double getCenterY(){return myCenterY;}
     public double getPointDirection(){return myPointDirection;}
+    
+    public int getHP(){return myHealth;}
+    public void setHP(int pp){myHealth = pp;}
 }
