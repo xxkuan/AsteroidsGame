@@ -1,6 +1,8 @@
 //to do
 //hyperspace limit bar
-//health and point sys maybe
+//health and point sys
+//waves?
+//speedier bois
 
 Spaceship aShip = new Spaceship(300, 300);
 //Bullet aBullet = new Bullet(aShip);
@@ -31,6 +33,9 @@ public void draw() {
   background(0);
   aShip.move();
   aShip.show();
+  
+  //check if ded
+  if(aShip.getHP() <= 0){}
 
   //speed caps
   float speed = (float)Math.sqrt(
@@ -42,30 +47,49 @@ public void draw() {
     aShip.setYspeed(aShip.getYspeed() * 5 / speed);
   }
 
+  //Make new asteroids
   if((int)(Math.random()*100) > 98){
 
-    int x = (int)(Math.random()*600);
-    int y = (int)(Math.random()*10);
-
-    if(Math.random() < 0.25){
-        asteroids.add(new Fasteroid(x, y));
-    }
-    else{
-        asteroids.add(new Asteroid(x, y));
-    }
+    int x; int y;
+    
+    //make options for left or right sides
+    if (Math.random() < 0.5) {
+        x = (int)(Math.random()*600);
+        y = (int)(Math.random()*10);
+        if(Math.random() < 0.25){
+        asteroids.add(new Fasteroid(x, y, 0));
+        }
+        else{
+        asteroids.add(new Asteroid(x, y, 0));
+        }
+    } else {
+        x = (int)(Math.random()*600);
+        y = 600 - (int)(Math.random()*10);
+        if(Math.random() < 0.25){
+        asteroids.add(new Fasteroid(x, y, 180));
+        }
+        else{
+        asteroids.add(new Asteroid(x, y, 180));
+    } 
+  
+   }
+    
   }
-
+  
+  //asteroid movement and ship collision
   for(int i = asteroids.size() - 1; i >= 0; i--){
     asteroids.get(i).show();
     asteroids.get(i).move();
     asteroids.get(i).accelerate(0.1);
-    if(dist(
+    
+   if(dist(
     (float)aShip.getCenterX(), 
     (float)aShip.getCenterY(), 
     (float)asteroids.get(i).getCenterX(), 
     (float)asteroids.get(i).getCenterY()
     ) <= 20){
       asteroids.remove(i);
+      aShip.setHP(aShip.getHP() - 10);
     }
   }
   
@@ -121,6 +145,7 @@ public void draw() {
 }
 
 public void keyPressed(){
+  //hyperspace - spawn in 'safe' place
   if(key == 'h'){
     boolean safe = false;
     while(safe == false){
