@@ -23,3 +23,13 @@ class Asteroid extends Floater{
     public double getCenterX(){return myCenterX;}
     public double getCenterY(){return myCenterY;}
 }
+
+class Fasteroid extends Asteroid {
+
+    public Fasteroid(int x, int y) {
+        super(x, y);
+
+        //extra speed
+        accelerate(0.5);
+    }
+}
