@@ -1,13 +1,13 @@
 class Asteroid extends Floater{
     private double rotation;
-    public Asteroid(int aX, int aY){
+    public Asteroid(int aX, int aY, double dir){
         rotation = 10;
       
         corners = 5;
         xCorners = new int[]{6, 12, 0, -12, -6};
         yCorners = new int[]{-12, 0, 12, 0, -12};
         myColor = color(74, 65, 42);
-        myPointDirection = 0;
+        myPointDirection = dir;
         myCenterX = aX;
         myCenterY = aY;
     }
@@ -26,8 +26,8 @@ class Asteroid extends Floater{
 
 class Fasteroid extends Asteroid {
 
-    public Fasteroid(int x, int y) {
-        super(x, y);
+    public Fasteroid(int x, int y, double dir) {
+        super(x, y, dir);
 
         //extra speed
         accelerate(0.5);
